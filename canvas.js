@@ -157,19 +157,25 @@ function setupFlow({getDoc, changed, fieldDialog, notify}) {
     const r=bounds(rects);scale=Math.min(1,Math.max(1,viewport.clientWidth-64)/r.w,Math.max(1,viewport.clientHeight-85)/r.h);center(r);
   }
   function connectedCards(start) {
-    const neighbors=new Map();
+    const upstream=new Map(), downstream=new Map();
     for(const {from,to} of getDoc().edges){
-      if(!neighbors.has(from))neighbors.set(from,[]);
-      if(!neighbors.has(to))neighbors.set(to,[]);
-      neighbors.get(from).push(to);
-      neighbors.get(to).push(from);
+      if(!upstream.has(to))upstream.set(to,[]);
+      if(!downstream.has(from))downstream.set(from,[]);
+      upstream.get(to).push(from);
+      downstream.get(from).push(to);
     }
-    if(!neighbors.has(start))return null;
-    const found=new Set([start]);
-    for(const id of found){
-      for(const next of neighbors.get(id))found.add(next);
+    if(!upstream.has(start) && !downstream.has(start))return null;
+    function reachable(links) {
+      const visited=new Set([start]);
+      for(const id of visited){
+        for(const next of links.get(id) || [])visited.add(next);
+      }
+      return visited;
     }
-    return found;
+    // Trace each direction from the selection without turning into a sibling branch.
+    const related=reachable(upstream);
+    for(const id of reachable(downstream))related.add(id);
+    return related;
   }
   function selected(ids,add=false,focus=null) {
     selectedEdge=null;
