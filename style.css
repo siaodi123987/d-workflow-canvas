@@ -1,0 +1,114 @@
+*{box-sizing:border-box}
+:root{--ink:#23382d;--muted:#647267;--line:#cfd3c6;--paper:#f5f4ed;--green:#426149;--dark:#23392e}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,"Microsoft JhengHei",sans-serif}
+main{max-width:1740px;margin:auto;padding:clamp(12px,2.5vw,40px)}
+h1{margin:0;font-size:clamp(24px,3vw,36px)}h2,h3{margin:0}
+button,input,select,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:5px;padding:6px 9px;background:#fffdf6}
+button{cursor:pointer}button:hover:not(:disabled){background:#e8eddf}button:disabled{opacity:.45;cursor:default}
+.titlebar,.flowtoolbar,.dialog-actions,.file-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.titlebar{justify-content:space-between;margin-bottom:16px}.eyebrow{font-size:13px;color:var(--muted)}
+.flowtoolbar{padding:9px;background:#fbfaf5;border:1px solid var(--line);border-radius:7px;font-size:14px}
+#flowSaveState{margin-left:auto;color:var(--green)}
+#flowViewport{background-color:#dfe4d7;background-image:radial-gradient(#acb8a8 1px,transparent 1px);border:1px solid var(--line);border-radius:7px}
+.forest,button.selected{background:var(--green);border-color:var(--green);color:white}
+.forest:hover:not(:disabled),button.selected:hover:not(:disabled){background:#354e3c;color:white}
+#edges{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.node{position:absolute;width:172px;height:86px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;touch-action:none;padding:9px 12px 9px 16px;background:#fffdf4;border:1px solid #91a58c;border-left:5px solid #53734f;box-shadow:0 3px 6px #34493616;cursor:grab}
+.node b,.node small{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.node small{font-weight:400;color:var(--muted);font-size:12px}
+.node.chosen{border-color:#af813b;background:#fff2cc}
+.edgeLabel{font:600 12px "Microsoft JhengHei",sans-serif;pointer-events:all;cursor:pointer;paint-order:stroke;stroke:#e8eddf;stroke-width:6;fill:#374d39}
+.edgeHit{stroke:transparent;stroke-width:14;fill:none;pointer-events:stroke;cursor:pointer}
+dialog{border:1px solid var(--line);border-radius:9px;width:min(410px,91vw);padding:24px;color:var(--ink);background:var(--paper)}
+dialog::backdrop{background:#1d322a66}
+dialog h2{margin-bottom:15px}
+dialog label{display:grid;gap:4px;margin:10px 0}
+.dialog-actions{justify-content:flex-end;margin-top:18px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#253b30;color:white;padding:9px 16px;border-radius:6px;display:none;z-index:5}
+[hidden]{display:none!important}
+
+/* Workflow workspace */
+#flow .flowtoolbar{flex-wrap:wrap;gap:6px;margin-bottom:8px}
+#flowSearch{width:145px;margin-left:6px}
+#flowDesk{position:relative}
+#flowContext{position:fixed;z-index:6;display:grid;gap:2px;min-width:132px;padding:4px;background:#fffdf6;border:1px solid var(--line);border-radius:7px;box-shadow:0 4px 14px #26372b26}
+#flowContext button{text-align:left;border:0;background:transparent}
+#flowContext button:hover,#flowContext button:focus-visible{background:#e5eddf}
+#flowCreateActions,#flowCardActions{display:grid;gap:2px}
+#flowContext{max-height:calc(100dvh - 8px);overflow-y:auto}
+#flowContext [data-action="delete"]{color:#864233}
+#flowContext fieldset{border:0;border-top:1px solid var(--line);margin:5px 2px 2px;padding:4px}
+#flowContext legend{font-size:12px;color:var(--muted);padding:0 4px}
+#flowColors{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#flow{--step-default:#fffdf4;--decision-default:#fff9ec}
+#flowColors [data-color=""]{grid-column:1/-1}
+#flowColors button{font-size:12px;background:var(--swatch);border:1px solid #24332826;padding:4px 9px;color:#27392e}
+#flowColors button[aria-pressed="true"],#flowColors button:hover{border-color:#406547;box-shadow:inset 0 0 0 1px #406547}
+#flowViewport{height:clamp(380px,66vh,850px);overflow:clip;position:relative;touch-action:none;outline-offset:-3px;user-select:none}
+#flowSurface{position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;transform-origin:0 0}
+#flowViewport.panning,#flowViewport.panning *{cursor:grab}
+#flowViewport.wiring .node{cursor:crosshair}
+#flowGroups,#nodes{position:absolute;inset:0;pointer-events:none}
+#flowGroups{z-index:0}#edges{z-index:1}#nodes{z-index:2}
+#flow .node{pointer-events:auto;display:block;border-radius:7px;padding:8px 10px;background:var(--step-default)}
+#flow .node.chosen,#flow .flowGroup.chosen{outline:2px solid #ad833c;outline-offset:2px}
+#flow .node.decision{border-left-color:#ae823d;background:var(--decision-default)}
+.flowCardHead,.flowPortRow,.flowStepActions,.flowAsideHead,.flowGroupBar,.flowBranchEdit,.flowZoom,.flowFooter{display:flex;align-items:center;gap:5px}
+.flowCardTitle{min-width:0;flex:1;font-size:15px}
+.flowCardTitle input{width:100%;height:25px;padding:0 2px;user-select:text}
+#flow .node small{display:block;line-height:18px;text-transform:none;letter-spacing:normal;font:12px/18px inherit;font-family:inherit}
+#flow .node button,.flowGroupBar button{flex:none;padding:0;min-width:22px;height:22px;line-height:1;border:0;background:transparent;color:#486148}
+#flow .node button:hover,.flowGroupBar button:hover{background:#dce5d3}
+.flowDetails{font-size:17px}.flowPort{cursor:crosshair}
+.flowStepActions,.flowPortRow{justify-content:flex-end}
+.flowStepActions{position:absolute;right:8px;bottom:6px}
+.flowKind{display:block;margin-top:5px;color:#896329;font-size:11px;font-weight:bold}
+.flowPortRow{position:relative;top:5px;height:30px;border-top:1px solid #dfd6ba}
+.flowPortRow:first-of-type{margin-top:2px}
+.flowPortRow span{margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.node.decision .flowPortRow{position:absolute;left:9px;right:8px;top:auto}
+.flowGroup{position:absolute;border:1px dashed #91a68a;border-radius:8px;background:#6480610d;pointer-events:none}
+.flowGroup.folded{background:#e9efdf;border-style:solid;pointer-events:auto}
+.flowGroupBar{pointer-events:auto;cursor:grab;background:#e2e9d9;border-radius:6px;height:30px;padding:3px 6px}
+.flowGroup.folded .flowGroupBar{height:100%}
+.flowGroupBar strong{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.flowLine{fill:none;stroke:#57715a;stroke-width:2}
+.flowInsert,.flowEndpoint{pointer-events:all;cursor:pointer;fill:#fafaf3;stroke:#73916c}
+.flowInsert text{stroke:none;fill:#456044;font:700 13px sans-serif}
+.flowEndpoint{fill:transparent;stroke:transparent;cursor:grab}
+.flowWire:hover .flowEndpoint,.flowEndpoint:focus{fill:#e2eadb;stroke:#57715a}
+#flowWirePreview{stroke:#ae8038;stroke-width:2;stroke-dasharray:5 3;pointer-events:none}
+#flowMarquee{position:absolute;pointer-events:none;z-index:3;background:#4b80a825;border:1px solid #547e9a}
+.flowZoom,#flowInspector{position:absolute;z-index:4;background:#fffdf6;border:1px solid var(--line);border-radius:7px;box-shadow:0 3px 12px #38463120}
+.flowZoom{bottom:12px;left:12px;padding:3px;gap:2px}.flowZoom button{border:0;padding:4px 9px;background:transparent}.flowZoom output{font-size:12px;min-width:35px;text-align:center}
+#flowInspector{right:10px;top:10px;width:min(265px,75%);padding:14px;max-height:85%;overflow:auto}
+.flowAsideHead,.flowFooter{justify-content:space-between}.flowAsideHead button,.flowBranchEdit button{padding:1px 8px}.flowAsideHead{margin-bottom:10px}
+#flowInspector label,#flowInspector textarea{display:block;width:100%;margin:6px 0;font-size:13px}
+#inspectorName{overflow-wrap:anywhere}.flowBranchEdit{margin-bottom:4px}.flowBranchEdit input{width:100%}#branchEditor h3{font-size:13px;margin:12px 0 6px}
+#removeNode{margin-top:14px;color:#864233}.flowFooter{padding:6px 1px;font-size:12px;color:var(--muted)}
+#flow .node .flowPort,#flow .node .flowInlet{position:absolute;width:22px;height:22px;border-radius:50%;padding:0;display:grid;place-items:center;cursor:crosshair;z-index:1;background:transparent;touch-action:none}
+#flow .node .flowPort{right:-1px;transform:translate(50%,-50%)}
+#flow .node .flowInlet{left:-3px;top:50%;transform:translate(-50%,-50%)}
+#flow .flowPort::before,#flow .flowInlet::before{content:"";width:10px;height:10px;box-sizing:border-box;border:2px solid #49664d;border-radius:50%;background:#fffdf5}
+#flow .flowPort::before{background:#54775b;box-shadow:0 0 0 2px #fffdf5}
+#flow .flowPort:hover::before,#flow .flowInlet:hover::before,#flow .wireTarget .flowInlet::before{background:#e6ad55;border-color:#7e5423}
+#flow .node.wireTarget{outline:3px solid #ac7937;outline-offset:1px}
+.flowWire.activeWire .flowLine,.flowWire:hover .flowLine{stroke:#a4702a;stroke-width:3}
+.flowWire.activeWire .flowEndpoint{fill:#fff8de;stroke:#9c743c}
+#edgeActions{display:inline-flex;gap:4px}#cutEdge{color:#8c4631}
+#flow .flowCardNote{width:auto;height:40px;margin-right:20px;white-space:pre-line;overflow-wrap:anywhere;cursor:text}
+#flow .decision .flowCardNote{height:20px}
+.node:not(.decision) .flowCardNote:empty::before{content:"雙擊新增說明";opacity:.68}
+#flow .node:has(.flowCardNote textarea){z-index:3}
+#flow .flowCardNote:has(textarea){overflow:visible}
+.flowCardNote textarea{position:absolute;z-index:2;left:6px;right:6px;top:31px;width:calc(100% - 12px);height:74px;padding:5px 6px;font-family:inherit;font-size:14px;line-height:1.4;user-select:text;resize:none;background:#fffdf7;color:#243328}
+#flow .node.largeCard{padding:10px 25px}
+.largeCard .flowCardHead{height:100%}
+.largeCard .flowCardTitle{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere;font-size:28px;line-height:1.24;text-align:center}
+.largeCard .flowCardTitle input{font:inherit;height:40px;text-align:center}
+#flow .customPaint,#flow .customPaint .flowKind,#flow .customPaint small,#flow .customPaint button{color:var(--custom-ink)}
+#flow .customPaint button:hover{color:#243328}
+.flowCustomColor{display:flex;align-items:center;gap:7px;padding:5px 8px;margin-top:5px;border:1px solid var(--line);border-radius:5px;cursor:pointer;font-size:13px}
+.flowCustomColor.current,.flowCustomColor:focus-within{outline:1px solid #406547}
+.flowCustomColor input{padding:0;width:27px;height:22px;cursor:pointer}
+#flowViewport{height:clamp(380px,calc(100dvh - 200px),1400px)}

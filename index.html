@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>迪的工作流畫布 · D’s Workflow Canvas</title>
+<link rel="stylesheet" href="style.css"><script defer src="canvas.js"></script><script defer src="app.js"></script>
+</head><body><main><section id="flow"><div class="titlebar"><div><div class="eyebrow">D’s Workflow Canvas</div><h1>迪的工作流畫布</h1></div><div class="file-actions"><button data-export="workflow">匯出 JSON</button><button data-import="workflow">匯入</button></div></div>
+<div class="flowtoolbar">
+  <button id="addNode" class="forest">＋ 步驟</button><button id="addDecision">＋ 判斷</button><button id="addLarge">＋ 大卡</button>
+  <button id="flowUndo" title="Ctrl+Z">復原</button><button id="flowRedo" title="Ctrl+Y">重做</button>
+  <button id="groupNodes">建立群組</button><button id="layoutNodes">選取區排列 →</button>
+  <input id="flowSearch" type="search" placeholder="搜尋卡片" aria-label="搜尋卡片名稱與說明"><button id="findNode">定位</button>
+  <span id="edgeActions" role="group" aria-label="選取的連線" hidden><button id="retargetEdge">改接終點</button> <button id="editEdge">編輯連線</button> <button id="cutEdge">切斷連線</button></span>
+  <span id="flowSaveState" role="status">儲存於此瀏覽器</span>
+</div>
+<div id="flowDesk"><div id="flowViewport" tabindex="0" aria-label="迪的工作流畫布"><div id="flowSurface"><div id="flowGroups"></div><svg id="edges" aria-label="節點連線"></svg><div id="nodes"></div><div id="flowMarquee" hidden></div></div></div>
+  <div id="flowContext" role="group" aria-label="畫布選單" hidden>
+    <div id="flowCreateActions"><button type="button" data-kind="step">新增步驟</button><button type="button" data-kind="decision">新增判斷</button><button type="button" data-kind="large">新增大卡</button></div>
+    <div id="flowCardActions" hidden><button type="button" data-action="edit">編輯</button><button type="button" data-action="delete">刪除</button><fieldset><legend>卡片顏色</legend><div id="flowColors"><button type="button" data-color="">預設色</button></div><label class="flowCustomColor"><input type="color" id="flowCustomColor" value="#fffdf4">自訂顏色</label></fieldset></div>
+  </div>
+  <div class="flowZoom"><button id="flowMinus" aria-label="縮小">−</button><output id="flowScale">100%</output><button id="flowPlus" aria-label="放大">＋</button><button id="flowFit">看全圖</button></div>
+  <aside id="flowInspector" hidden><div class="flowAsideHead"><h2>卡片說明</h2><button id="closeInspector" aria-label="關閉側欄">×</button></div><strong id="inspectorName"></strong><label>說明<textarea id="flowNote" rows="6" maxlength="4000"></textarea></label><div id="branchEditor"></div><button id="removeNode">刪除卡片</button></aside>
+</div>
+<div class="flowFooter"><span id="flowHint" role="status">左鍵拖曳框選 · 空白處右鍵新增 · 右鍵拖曳或空白鍵＋左鍵平移 · 滾輪縮放</span><span id="selectionCount"></span></div>
+
+<dialog id="flowAddDialog"><form method="dialog"><h2 id="flowAddTitle">新增卡片</h2><label>類型<select id="flowNewKind"><option value="step">步驟</option><option value="decision">判斷</option><option value="large">大卡</option></select></label><label>卡片名稱<input id="flowNewName" required maxlength="80" autocomplete="off"></label><div class="dialog-actions"><button value="cancel" formnovalidate>取消</button><button class="forest" value="ok">新增</button></div></form></dialog>
+</section></main>
+<dialog id="form"><form method="dialog"><h2 id="formTitle"></h2><div id="formFields"></div><div class="dialog-actions"><button type="button" id="remove" hidden>刪除</button><button type="submit" value="cancel" formnovalidate>取消</button><button type="submit" class="forest" value="ok">確定</button></div></form></dialog>
+<input type="file" id="importFile" accept=".json,application/json" hidden><div id="toast" role="status"></div>
+</body></html>
