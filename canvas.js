@@ -81,7 +81,7 @@ function setupFlow({getDoc, changed, fieldDialog, notify}) {
   const $ = id=>document.getElementById(id);
   const viewport=$('flowViewport'), surface=$('flowSurface'), panel=$('flowInspector');
   const history=[], future=[], selection=new Set();
-  let selectedEdge=null, hoveredTarget=null;
+  let selectedEdge=null, hoveredTarget=null, focusedCard=null;
   let inspected=null, wire=null, drag=null, space=false, knownDoc=getDoc(), initialized=false;
   let scale=1, tx=0, ty=0;
   const basicHint='從卡片右側圓點拖到目標卡片 · 點線可改接或切斷 · 空白處右鍵拖曳平移';
@@ -156,15 +156,38 @@ function setupFlow({getDoc, changed, fieldDialog, notify}) {
     if(!rects.length){scale=1;tx=ty=32;transform();return;}
     const r=bounds(rects);scale=Math.min(1,Math.max(1,viewport.clientWidth-64)/r.w,Math.max(1,viewport.clientHeight-85)/r.h);center(r);
   }
-  function selected(ids,add=false) {
+  function connectedCards(start) {
+    const neighbors=new Map();
+    for(const {from,to} of getDoc().edges){
+      if(!neighbors.has(from))neighbors.set(from,[]);
+      if(!neighbors.has(to))neighbors.set(to,[]);
+      neighbors.get(from).push(to);
+      neighbors.get(to).push(from);
+    }
+    if(!neighbors.has(start))return null;
+    const found=new Set([start]);
+    for(const id of found){
+      for(const next of neighbors.get(id))found.add(next);
+    }
+    return found;
+  }
+  function selected(ids,add=false,focus=null) {
     selectedEdge=null;
+    focusedCard=focus;
     if(!add)selection.clear();
     for(const id of ids)selection.add(id);
     updateSelection();
   }
   function updateSelection() {
     for(const id of selection)if(!node(id))selection.delete(id);
-    for(const b of $('nodes').children)b.classList.toggle('chosen',selection.has(b.dataset.node));
+    if(selection.size!==1 || !selection.has(focusedCard))focusedCard=null;
+    const connected=focusedCard!==null ? connectedCards(focusedCard) : null;
+    if(!connected)focusedCard=null;
+    for(const card of $('nodes').children){
+      const id=card.dataset.node;
+      card.classList.toggle('chosen',selection.has(id));
+      card.classList.toggle('outsideConnection',!!connected && !connected.has(id));
+    }
     for(const b of $('flowGroups').children)b.classList.toggle('chosen',members(b.dataset.group).every(n=>selection.has(n.id)));
     $('groupNodes').disabled=selection.size<2 || [...selection].some(id=>node(id)?.group);
     $('layoutNodes').disabled=selection.size<2;
@@ -589,7 +612,7 @@ function setupFlow({getDoc, changed, fieldDialog, notify}) {
     $('flowMarquee').hidden=true;clearPreview();
     if(!cancel && !d.moved){
       if(d.mode==='pan' && d.rightPan)openContext(d);
-      if(d.mode==='move' && d.clickedCard)selected([d.clickedCard]);
+      if(d.mode==='move' && d.clickedCard)selected([d.clickedCard],false,d.clickedCard);
     }
     if(d.mode==='move' && d.moved){
       if(cancel){for(const [id,p] of d.starts)Object.assign(node(id),p);}else record(d.before);
