@@ -31,7 +31,9 @@ function validDocument(doc) {
       ids.add(n.id);
       return true;
     }) && doc.edges.every(e => e && ids.has(e.from) && ids.has(e.to) && typeof e.label === "string" && e.label.length <= 50 &&
-      (ports.has(e.from) ? ports.get(e.from).has(e.port) : e.port === undefined));
+      [e.fromSide,e.toSide].every(side=>side===undefined || ["left","right","top","bottom"].includes(side)) &&
+      (e.toPort===undefined || (e.toSide==="right" && ports.get(e.to)?.has(e.toPort))) &&
+      (e.port===undefined ? !ports.has(e.from) || e.fromSide!==undefined : ports.get(e.from)?.has(e.port)));
   }
 
 function fieldDialog(title, fields, removeLabel = '') {

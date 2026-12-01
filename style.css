@@ -86,12 +86,13 @@ dialog label{display:grid;gap:4px;margin:10px 0}
 #flowInspector label,#flowInspector textarea{display:block;width:100%;margin:6px 0;font-size:13px}
 #inspectorName{overflow-wrap:anywhere}.flowBranchEdit{margin-bottom:4px}.flowBranchEdit input{width:100%}#branchEditor h3{font-size:13px;margin:12px 0 6px}
 #removeNode{margin-top:14px;color:#864233}.flowFooter{padding:6px 1px;font-size:12px;color:var(--muted)}
-#flow .node .flowPort,#flow .node .flowInlet{position:absolute;width:22px;height:22px;border-radius:50%;padding:0;display:grid;place-items:center;cursor:crosshair;z-index:1;background:transparent;touch-action:none}
-#flow .node .flowPort{right:-1px;transform:translate(50%,-50%)}
-#flow .node .flowInlet{left:-3px;top:50%;transform:translate(-50%,-50%)}
-#flow .flowPort::before,#flow .flowInlet::before{content:"";width:10px;height:10px;box-sizing:border-box;border:2px solid #49664d;border-radius:50%;background:#fffdf5}
-#flow .flowPort::before{background:#54775b;box-shadow:0 0 0 2px #fffdf5}
-#flow .flowPort:hover::before,#flow .flowInlet:hover::before,#flow .wireTarget .flowInlet::before{background:#e6ad55;border-color:#7e5423}
+#flow .node .flowPort{position:absolute;width:22px;height:22px;border-radius:50%;padding:0;display:grid;place-items:center;cursor:crosshair;z-index:1;background:transparent;touch-action:none}
+#flow .flowPort[data-side="right"]{right:-1px;top:50%;transform:translate(50%,-50%)}
+#flow .flowPort[data-side="left"]{left:-3px;top:50%;transform:translate(-50%,-50%)}
+#flow .flowPort[data-side="top"]{left:50%;top:-1px;transform:translate(-50%,-50%)}
+#flow .flowPort[data-side="bottom"]{left:50%;bottom:-1px;transform:translate(-50%,50%)}
+#flow .flowPort::before{content:"";width:10px;height:10px;box-sizing:border-box;border:2px solid #49664d;border-radius:50%;background:#54775b;box-shadow:0 0 0 2px #fffdf5}
+#flow .flowPort:hover::before,#flow .flowPort:focus-visible::before{background:#e6ad55;border-color:#7e5423}
 #flow .node.wireTarget{outline:3px solid #ac7937;outline-offset:1px}
 .flowWire.activeWire .flowLine,.flowWire:hover .flowLine{stroke:#a4702a;stroke-width:3}
 .flowWire.activeWire .flowEndpoint{fill:#fff8de;stroke:#9c743c}
