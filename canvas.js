@@ -222,7 +222,7 @@ function setupFlow({getDoc, changed, fieldDialog, notify}) {
     for(const item of $('edges').querySelectorAll('.flowWire')){
       item.classList.toggle('activeWire',item.edge===selectedEdge);
     }
-    $('selectionCount').textContent=selectedEdge ? node(selectedEdge.from).name+' → '+node(selectedEdge.to).name : selection.size===1?'已選 1 張 · Del 刪除':selection.size?'已選 '+selection.size+' 張':'';
+    $('selectionCount').textContent=selectedEdge ? node(selectedEdge.from).name+' → '+node(selectedEdge.to).name : selection.size?'已選 '+selection.size+' 張 · Del 刪除':'';
     $('flowHint').textContent=wire?'拖到或點選目標卡片 · Esc 取消':basicHint;
     viewport.classList.toggle('wiring',!!wire);
   }
@@ -537,18 +537,23 @@ function setupFlow({getDoc, changed, fieldDialog, notify}) {
     }};
   $('flowNote').onblur=()=>{if(noteStart!==null){record(noteStart);noteStart=null;updateSelection();}};
   $('closeInspector').onclick=()=>{inspected=null;showInspector();};
-  function deleteCard(id) {
-    const card=node(id);
-    if(!card || !confirm('確定刪除「'+card.name+'」及其連線？'))return;
+  function deleteCards(ids) {
+    const removed=new Set(ids);
+    const doc=getDoc(), cards=doc.nodes.filter(n=>removed.has(n.id));
+    if(!cards.length)return;
+    const subject=cards.length===1?'「'+cards[0].name+'」':'選取的 '+cards.length+' 張卡片';
+    if(!confirm('確定刪除'+subject+'及其連線？'))return;
     edit(()=>{
-      const doc=getDoc();doc.nodes=doc.nodes.filter(n=>n.id!==id);
-      doc.edges=doc.edges.filter(e=>e.from!==id && e.to!==id);
-      if(card.group && !members(card.group).length)doc.groups=groups().filter(g=>g.id!==card.group);
-      if(inspected===id)inspected=null;
+      doc.nodes=doc.nodes.filter(n=>!removed.has(n.id));
+      doc.edges=doc.edges.filter(e=>!removed.has(e.from) && !removed.has(e.to));
+      const affectedGroups=new Set(cards.map(n=>n.group));
+      for(const n of doc.nodes)affectedGroups.delete(n.group);
+      if(doc.groups)doc.groups=doc.groups.filter(g=>!affectedGroups.has(g.id));
+      if(removed.has(inspected))inspected=null;
       wire=null;
     });
   }
-  $('removeNode').onclick=()=>deleteCard(inspected);
+  $('removeNode').onclick=()=>deleteCards([inspected]);
   $('groupNodes').onclick=async()=>{const res=await fieldDialog('建立群組',[['群組名稱','',80]]);
     if(!res?.[0])return;edit(()=>{const g={id:uid(),name:res[0],collapsed:false};(getDoc().groups??=[]).push(g);
       for(const id of selection)node(id).group=g.id;});};
@@ -615,7 +620,7 @@ function setupFlow({getDoc, changed, fieldDialog, notify}) {
     const at=contextPoint,id=contextCard,connection=contextWire;closeContext();
     if(option.dataset.kind && at){addCard({kind:option.dataset.kind,at,connection,source:connection?.from,port:connection?.port});return;}
     const n=node(id);if(!n)return;
-    if(option.dataset.action==='delete'){deleteCard(id);return;}
+    if(option.dataset.action==='delete'){deleteCards([id]);return;}
     if(option.dataset.action==='edit'){
       const fields=[['卡片名稱',n.name,80]];
       if(n.kind!=='large')fields.push(['說明',n.note,4000,true]);
@@ -739,9 +744,9 @@ function setupFlow({getDoc, changed, fieldDialog, notify}) {
       (viewport.contains(e.target) || $('edgeActions').contains(e.target) || e.target===document.body)){
       e.preventDefault();disconnect(selectedEdge);return;
     }
-    if(key==='delete' && !ctrl && !e.altKey && !e.shiftKey && !e.repeat && !drag && !wire && selection.size===1 &&
+    if(key==='delete' && !ctrl && !e.altKey && !e.shiftKey && !e.repeat && !drag && !wire && selection.size &&
       (viewport.contains(e.target)||e.target===document.body)){
-      e.preventDefault();deleteCard(selection.values().next().value);
+      e.preventDefault();deleteCards(selection);
     }
     else if(ctrl && ['z','y'].includes(key)){e.preventDefault();if(!drag)restore(key==='z'&&!e.shiftKey);}
     else if(ctrl && key==='f'){e.preventDefault();$('flowSearch').focus();}
