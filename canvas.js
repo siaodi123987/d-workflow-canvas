@@ -26,7 +26,7 @@ function openSpace(box, obstacles) {
 }
 
 // Ignore DFS back edges for ranking. They remain in the document and route underneath.
-function arrange(items, connections, obstacles) {
+function arrange(items, connections, obstacles, alignment='top', origin=bounds(items)) {
   const targets = new Map(items.map(item=>[item.id, []]));
   const ranks = new Map(items.map(item=>[item.id, 0]));
   for (const [a,b] of connections) if(a!==b && targets.has(a) && targets.has(b)) targets.get(a).push(b);
@@ -43,23 +43,38 @@ function arrange(items, connections, obstacles) {
   for (const item of sorted) visit(item.id);
   for (const id of order.reverse()) for (const target of forward.get(id))
     ranks.set(target, Math.max(ranks.get(target),ranks.get(id)+1));
-  const anchor = bounds(items), occupied = [...obstacles], positions = new Map();
+  const positions = new Map(), columnHeights = new Map();
+  const columnGap = 110, rowGap = 53;
   const columns = new Map();
   for(const item of sorted) {
     const rank = ranks.get(item.id);
     if (!columns.has(rank)) columns.set(rank,[]);
     columns.get(rank).push(item);
   }
-  let x = anchor.x;
+  for(const [rank,column] of columns){
+    columnHeights.set(rank,column.reduce((sum,item)=>sum+item.h,0)+(column.length-1)*rowGap);
+  }
+  const tallest=Math.max(...columnHeights.values());
+  let x = origin.x;
   for(const rank of [...columns.keys()].sort((a,b)=>a-b)) {
     const column = columns.get(rank);
-    let y = anchor.y;
+    const spare=tallest-columnHeights.get(rank);
+    let y=origin.y+(alignment==='bottom'?spare:alignment==='center'?Math.round(spare/2):0);
     for(const item of column.sort((a,b)=>a.y-b.y)) {
-      const spot = openSpace({...item,x,y},occupied);
-      positions.set(item.id,spot); occupied.push(spot); y=spot.y+spot.h+48;
+      positions.set(item.id,{...item,x,y});
+      y+=item.h+rowGap;
     }
-    x += Math.max(...column.map(item=>item.w))+100;
+    x += Math.max(...column.map(item=>item.w))+columnGap;
   }
+  // Clear outside cards as a block so all columns retain the chosen alignment.
+  let shift;
+  do {
+    shift=0;
+    for(const spot of positions.values())for(const obstacle of obstacles){
+      if(overlaps(spot,obstacle,16))shift=Math.max(shift,Math.ceil(obstacle.y+obstacle.h+22-spot.y));
+    }
+    if(shift)for(const spot of positions.values())spot.y+=shift;
+  } while(shift);
   return positions;
 }
 
@@ -81,6 +96,8 @@ function setupFlow({getDoc, changed, fieldDialog, notify}) {
   const $ = id=>document.getElementById(id);
   const viewport=$('flowViewport'), surface=$('flowSurface'), panel=$('flowInspector');
   const history=[], future=[], selection=new Set();
+  const alignments=[['top','上緣對齊'],['center','垂直置中'],['bottom','底部對齊']];
+  let lastLayout=null;
   let selectedEdge=null, hoveredTarget=null, focusedCard=null;
   let inspected=null, wire=null, drag=null, space=false, knownDoc=getDoc(), initialized=false;
   let scale=1, tx=0, ty=0;
@@ -186,6 +203,7 @@ function setupFlow({getDoc, changed, fieldDialog, notify}) {
   }
   function updateSelection() {
     for(const id of selection)if(!node(id))selection.delete(id);
+    if(lastLayout && (lastLayout.ids.size!==selection.size || [...selection].some(id=>!lastLayout.ids.has(id))))lastLayout=null;
     if(selection.size!==1 || !selection.has(focusedCard))focusedCard=null;
     const connected=focusedCard!==null ? connectedCards(focusedCard) : null;
     if(!connected)focusedCard=null;
@@ -197,6 +215,7 @@ function setupFlow({getDoc, changed, fieldDialog, notify}) {
     for(const b of $('flowGroups').children)b.classList.toggle('chosen',members(b.dataset.group).every(n=>selection.has(n.id)));
     $('groupNodes').disabled=selection.size<2 || [...selection].some(id=>node(id)?.group);
     $('layoutNodes').disabled=selection.size<2;
+    $('layoutNodes').title='下次排列：'+alignments[lastLayout?.next??0][1];
     $('flowUndo').disabled=!history.length; $('flowRedo').disabled=!future.length;
     if(selectedEdge && !getDoc().edges.includes(selectedEdge))selectedEdge=null;
     $('edgeActions').hidden=!selectedEdge;
@@ -540,8 +559,13 @@ function setupFlow({getDoc, changed, fieldDialog, notify}) {
       owners.set(n.id,id);
       (selection.has(n.id)?items:outside).set(id,{id,...(folded?groupBox(g):cardBox(n))});
     }
-    const positions=arrange([...items.values()],getDoc().edges.map(e=>[owners.get(e.from),owners.get(e.to)]),[...outside.values()]);
+    const current=[...items.values()],area=bounds(current);
+    const index=lastLayout?.next??0,[alignment,label]=alignments[index];
+    const origin=lastLayout && lastLayout.area.x===area.x && lastLayout.area.y===area.y ? lastLayout.origin : area;
+    const positions=arrange(current,getDoc().edges.map(e=>[owners.get(e.from),owners.get(e.to)]),[...outside.values()],alignment,origin);
+    lastLayout={ids:new Set(selection),origin,area:bounds([...positions.values()]),next:(index+1)%alignments.length};
     edit(()=>{for(const id of selection){const n=node(id),key=owners.get(id),before=items.get(key),after=positions.get(key);n.x+=after.x-before.x;n.y+=after.y-before.y;}});
+    notify('選取區排列：'+label);
   };
   function find() {
     const term=$('flowSearch').value.trim().toLocaleLowerCase();if(!term)return;
