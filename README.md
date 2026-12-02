@@ -1,10 +1,16 @@
 # 迪的工作流畫布 · D’s Workflow Canvas
 
+**繁體中文** · [English](README.en.md) · [日本語](README.ja.md)
+
 用步驟卡、判斷卡與大字標題整理流程。畫布支援拖拉連線、自訂卡片顏色、群組與搜尋。
+
+**English** — Map a quest, a release checklist, or a decision tree on an offline canvas. Click a card to trace the steps that lead into it and the ones that follow. [Read the English guide](README.en.md)
+
+**日本語** — ゲームのクエスト分岐や作業の手順を、カードと矢印で整理できるオフラインのキャンバスです。カードを選ぶと、そこに至る経路と、その先の流れをたどれます。[日本語の使い方](README.ja.md)
 
 ## 開始使用
 
-下載 ZIP、解壓縮，用 Edge、Chrome 或 Firefox 開啟 `index.html`。第一次開啟時是一張空白畫布。網頁可離線使用，所有程式都在這個資料夾裡。
+[下載最新版 ZIP](https://github.com/siaodi123987/d-workflow-canvas/releases/latest/download/D-Workflow-Canvas.zip)，解壓縮後，用 Edge、Chrome 或 Firefox 開啟 `index.html`。第一次開啟時是一張空白畫布。網頁可離線使用，所有程式都在這個資料夾裡。
 
 - 在右上方的語言選單切換繁體中文、English、日本語或 Español。介面語言會記在這個瀏覽器，卡片與連線的內容保留原文。
 - 在空白處按右鍵新增卡片。按住右鍵拖曳或按住空白鍵搭配左鍵，可以平移畫布。滾輪可縮放。
