@@ -2,6 +2,223 @@
 (() => {
 "use strict";
 
+const phrases = {
+  "迪的工作流畫布": ["D’s Workflow Canvas", "Dのワークフローキャンバス", "Lienzo de flujos de D"],
+  "語言": ["Language", "言語", "Idioma"],
+  "匯出 JSON": ["Export JSON", "JSONを書き出す", "Exportar JSON"],
+  "匯入": ["Import", "読み込む", "Importar"],
+  "＋ 步驟": ["＋ Step", "＋ ステップ", "＋ Paso"],
+  "＋ 判斷": ["＋ Decision", "＋ 分岐", "＋ Decisión"],
+  "＋ 大卡": ["＋ Large card", "＋ 大きなカード", "＋ Tarjeta grande"],
+  "復原": ["Undo", "元に戻す", "Deshacer"],
+  "重做": ["Redo", "やり直す", "Rehacer"],
+  "建立群組": ["Create group", "グループを作成", "Crear grupo"],
+  "選取區排列 →": ["Arrange selection →", "選択範囲を整列 →", "Alinear selección →"],
+  "搜尋卡片": ["Search cards", "カードを検索", "Buscar tarjetas"],
+  "搜尋卡片名稱與說明": ["Search card titles and descriptions", "カード名と説明を検索", "Buscar en títulos y descripciones"],
+  "定位": ["Find", "該当カードへ移動", "Localizar"],
+  "選取的連線": ["Selected connection", "選択中の接続線", "Conexión seleccionada"],
+  "改接終點": ["Change endpoint", "接続先を変更", "Cambiar destino"],
+  "編輯連線": ["Edit connection", "接続線を編集", "Editar conexión"],
+  "切斷連線": ["Disconnect", "接続を解除", "Desconectar"],
+  "自動儲存已開啟": ["Autosave is on", "自動保存はオンです", "Guardado automático activado"],
+  "處理版本差異": ["Resolve conflict", "競合を解決", "Resolver conflicto"],
+  "找回草稿": ["Recover draft", "下書きを復元", "Recuperar borrador"],
+  "儲存於此瀏覽器": ["Saved in this browser", "このブラウザーに保存", "Se guarda en este navegador"],
+  "節點連線": ["Card connections", "カード間の接続線", "Conexiones entre tarjetas"],
+  "畫布選單": ["Canvas menu", "キャンバスメニュー", "Menú del lienzo"],
+  "新增步驟": ["Add step", "ステップを追加", "Añadir paso"],
+  "新增判斷": ["Add decision", "分岐を追加", "Añadir decisión"],
+  "新增大卡": ["Add large card", "大きなカードを追加", "Añadir tarjeta grande"],
+  "編輯": ["Edit", "編集", "Editar"],
+  "刪除": ["Delete", "削除", "Eliminar"],
+  "卡片顏色": ["Card color", "カードの色", "Color de tarjeta"],
+  "預設色": ["Default color", "既定の色", "Color predeterminado"],
+  "自訂顏色": ["Custom color", "色を指定", "Color personalizado"],
+  "縮小": ["Zoom out", "縮小", "Alejar"],
+  "放大": ["Zoom in", "拡大", "Acercar"],
+  "看全圖": ["Fit to view", "全体を表示", "Ver todo"],
+  "卡片說明": ["Card description", "カードの説明", "Descripción de la tarjeta"],
+  "關閉側欄": ["Close sidebar", "サイドバーを閉じる", "Cerrar panel lateral"],
+  "說明": ["Description", "説明", "Descripción"],
+  "刪除卡片": ["Delete card", "カードを削除", "Eliminar tarjeta"],
+  "工作流版本差異": ["Conflicting changes", "変更の競合", "Cambios en conflicto"],
+  "稍後": ["Later", "後で", "Más tarde"],
+  "採用雲端": ["Use cloud version", "クラウド版を使う", "Usar versión en la nube"],
+  "採用草稿": ["Use draft", "下書きを使う", "Usar borrador"],
+  "新增卡片": ["Add card", "カードを追加", "Añadir tarjeta"],
+  "類型": ["Type", "種類", "Tipo"],
+  "步驟": ["Step", "ステップ", "Paso"],
+  "判斷": ["Decision", "分岐", "Decisión"],
+  "大卡": ["Large card", "大きなカード", "Tarjeta grande"],
+  "卡片名稱": ["Card title", "カード名", "Título de la tarjeta"],
+  "取消": ["Cancel", "キャンセル", "Cancelar"],
+  "新增": ["Add", "追加", "Añadir"],
+  "確定": ["Confirm", "確定", "Confirmar"],
+  "上緣對齊": ["Align top", "上揃え", "Alinear arriba"],
+  "垂直置中": ["Center vertically", "上下中央揃え", "Centrar verticalmente"],
+  "底部對齊": ["Align bottom", "下揃え", "Alinear abajo"],
+  "從任一側圓點拖出連線 · 放在空白處新增卡片 · 點線可改接或切斷 · 空白處右鍵拖曳平移": ["Drag from any port to connect · Drop on empty space to add a card · Click a connection to change or remove it · Right-drag empty space to pan", "接続点からドラッグして接続 · 余白にドロップしてカードを追加 · 線をクリックして接続先を変更・解除 · 余白を右ドラッグして移動", "Arrastra desde un punto para conectar · Suelta en un espacio vacío para añadir una tarjeta · Haz clic en una conexión para cambiarla o quitarla · Arrastra el fondo con el botón derecho para moverte"],
+  "拖到或點選目標卡片 · Esc 取消": ["Drag to or click the target card · Esc to cancel", "接続先にドラッグするか、カードをクリック · Escでキャンセル", "Arrastra hasta la tarjeta de destino o haz clic en ella · Esc para cancelar"],
+  "下次排列：{0}": ["Next alignment: {0}", "次の整列：{0}", "Próxima alineación: {0}"],
+  "已選 {0} 張 · Del 刪除": ["Cards selected: {0} · Del to delete", "{0}枚選択中 · Deleteで削除", "Tarjetas seleccionadas: {0} · Supr para eliminar"],
+  "請選擇另一個連線位置": ["Choose a different connection point.", "別の接続点を選んでください。", "Elige otro punto de conexión."],
+  "在線上插入卡片": ["Insert card into connection", "接続線にカードを挿入", "Insertar tarjeta en la conexión"],
+  "新增下一步": ["Add next step", "次のステップを追加", "Añadir el siguiente paso"],
+  "是": ["Yes", "はい", "Sí"],
+  "否": ["No", "いいえ", "No"],
+  "條件或說明": ["Condition or description", "条件または説明", "Condición o descripción"],
+  "刪除連線": ["Delete connection", "接続線を削除", "Eliminar conexión"],
+  "改接連線終點": ["Change connection endpoint", "接続先を変更", "Cambiar el destino de la conexión"],
+  "Enter 換行 · Ctrl+Enter 完成 · Esc 取消": ["Enter for a new line · Ctrl+Enter to finish · Esc to cancel", "Enterで改行 · Ctrl+Enterで確定 · Escでキャンセル", "Intro para una nueva línea · Ctrl+Intro para terminar · Esc para cancelar"],
+  "雙擊編輯說明": ["Double-click to edit the description", "ダブルクリックで説明を編集", "Haz doble clic para editar la descripción"],
+  "雙擊新增說明": ["Double-click to add a description", "ダブルクリックで説明を追加", "Doble clic para añadir una descripción"],
+  "雙擊改名": ["Double-click to rename", "ダブルクリックで名前を変更", "Haz doble clic para cambiar el nombre"],
+  "編輯「{0}」說明": ["Edit the description of “{0}”", "「{0}」の説明を編集", "Editar la descripción de «{0}»"],
+  "左側連線點": ["Left port", "左の接続点", "Punto izquierdo"],
+  "右側連線點": ["Right port", "右の接続点", "Punto derecho"],
+  "上側連線點": ["Top port", "上の接続点", "Punto superior"],
+  "下側連線點": ["Bottom port", "下の接続点", "Punto inferior"],
+  "展開群組": ["Expand group", "グループを展開", "Expandir grupo"],
+  "收合群組": ["Collapse group", "グループを折りたたむ", "Contraer grupo"],
+  "編輯群組": ["Edit group", "グループを編集", "Editar grupo"],
+  "群組名稱": ["Group name", "グループ名", "Nombre del grupo"],
+  "解除群組": ["Ungroup", "グループを解除", "Desagrupar"],
+  "判斷出口": ["Decision branches", "分岐先", "Ramas de decisión"],
+  "出口名稱": ["Branch name", "分岐名", "Nombre de la rama"],
+  "移除出口": ["Remove branch", "分岐を削除", "Quitar rama"],
+  "移除此出口與相連的線？": ["Remove this branch and its connections?", "この分岐と接続線を削除しますか？", "¿Quitar esta rama y sus conexiones?"],
+  "＋ 新增出口": ["＋ Add branch", "＋ 分岐を追加", "＋ Añadir rama"],
+  "新增判斷出口": ["Add decision branch", "分岐先を追加", "Añadir rama de decisión"],
+  "確定刪除「{0}」及其連線？": ["Delete “{0}” and its connections?", "「{0}」とその接続線を削除しますか？", "¿Eliminar «{0}» y sus conexiones?"],
+  "確定刪除選取的 {0} 張卡片及其連線？": ["Delete the {0} selected cards and their connections?", "選択した{0}枚のカードとその接続線を削除しますか？", "¿Eliminar las {0} tarjetas seleccionadas y sus conexiones?"],
+  "選取區排列：{0}": ["Selection aligned: {0}", "選択範囲の整列：{0}", "Alineación de la selección: {0}"],
+  "找不到符合的卡片": ["No matching cards found.", "該当するカードがありません。", "No se encontraron tarjetas."],
+  "編輯卡片": ["Edit card", "カードを編集", "Editar tarjeta"],
+  "奶油黃": ["Butter yellow", "クリームイエロー", "Amarillo mantequilla"],
+  "蜜桃橙": ["Peach", "ピーチ", "Melocotón"],
+  "櫻花粉": ["Cherry blossom pink", "桜色", "Rosa cerezo"],
+  "藕紫": ["Dusty mauve", "くすみモーブ", "Malva suave"],
+  "薰衣草紫": ["Lavender", "ラベンダー", "Lavanda"],
+  "霧藍": ["Misty blue", "ミストブルー", "Azul bruma"],
+  "淺青": ["Pale cyan", "淡いシアン", "Cian claro"],
+  "薄荷綠": ["Mint green", "ミントグリーン", "Verde menta"],
+  "嫩芽綠": ["Spring green", "若草色", "Verde brote"],
+  "暖灰": ["Warm gray", "ウォームグレー", "Gris cálido"],
+  "另一分頁已更新。請先匯出目前草稿，再重新整理。": ["Another tab has saved changes. Export your draft before reloading.", "別のタブで更新されました。再読み込みの前に下書きを書き出してください。", "Otra pestaña ha guardado cambios. Exporta tu borrador antes de recargar."],
+  "已儲存於此瀏覽器": ["Saved in this browser", "このブラウザーに保存しました", "Guardado en este navegador"],
+  "瀏覽器無法儲存。請匯出 JSON 備份。": ["Browser storage is unavailable. Export a JSON backup.", "ブラウザーに保存できません。JSONでバックアップしてください。", "No se puede guardar en el navegador. Exporta una copia en JSON."],
+  "無法讀取瀏覽器存檔。請使用 JSON 匯入與匯出。": ["Could not read the browser save. Use JSON import and export.", "ブラウザーの保存データを読み込めません。JSONの読み込み・書き出しを使ってください。", "No se pudieron leer los datos guardados. Usa la importación y exportación de JSON."],
+  "要用匯入的畫布取代目前內容嗎？": ["Replace this canvas with the imported one?", "現在の内容を読み込んだキャンバスで置き換えますか？", "¿Reemplazar este lienzo por el importado?"],
+  "已匯入畫布": ["Canvas imported.", "キャンバスを読み込みました。", "Lienzo importado."],
+  "無法匯入，請選擇有效的畫布 JSON 檔。": ["Import failed. Choose a valid canvas JSON file.", "読み込めませんでした。有効なキャンバスのJSONファイルを選んでください。", "No se pudo importar. Elige un archivo JSON de lienzo válido."],
+  "另一分頁已更新，請重新整理以讀取。": ["Another tab saved changes. Reload to see them.", "別のタブで更新されました。再読み込みして確認してください。", "Hay cambios en otra pestaña. Recarga para verlos."],
+  "兩版修改有重疊，請選擇要保留的內容": ["Conflicting edits. Choose what to keep.", "変更が競合しています。残す内容を選んでください。", "Hay cambios en conflicto. Elige qué conservar."],
+  "等待自動儲存…": ["Waiting to save…", "自動保存を待機中…", "Pendiente de guardado…"],
+  "瀏覽器草稿無法寫入，等待雲端儲存…": ["Could not save a local draft. Waiting for cloud save…", "下書きを端末に保存できません。クラウドへの保存を待機中…", "No se pudo guardar el borrador local. Esperando el guardado en la nube…"],
+  "完成目前的編輯後將同步": ["Changes will sync when you finish editing.", "編集が終わると同期されます。", "Los cambios se sincronizarán al terminar de editar."],
+  "正在儲存工作流…": ["Saving workflow…", "ワークフローを保存中…", "Guardando el flujo…"],
+  "其他分頁正在編輯，稍後重試": ["Another tab is editing. Retrying shortly…", "別のタブで編集中です。しばらくして再試行します。", "Otra pestaña está editando. Se reintentará en breve."],
+  "✓ 工作流已自動儲存": ["✓ Workflow autosaved", "✓ 自動保存しました", "✓ Flujo guardado automáticamente"],
+  "工作流尚未寫入，將自動重試": ["Workflow not saved yet. Retrying automatically…", "未保存です。自動で再試行します。", "El flujo aún no se ha guardado. Se reintentará automáticamente."],
+  "✓ 工作流已同步": ["✓ Workflow synced", "✓ 同期しました", "✓ Flujo sincronizado"],
+  "瀏覽器草稿不可用，仍會同步到雲端": ["Local drafts are unavailable. Cloud sync is still on.", "端末に下書きを保存できません。クラウド同期は有効です。", "Los borradores locales no están disponibles. La sincronización en la nube sigue activa."],
+  "備份空間不足，請先匯出草稿": ["Backup storage is full. Export your draft first.", "バックアップ容量が足りません。先に下書きを書き出してください。", "No hay espacio para la copia. Exporta primero el borrador."],
+  "以匯入內容取代工作流並自動儲存？": ["Replace the workflow with the imported canvas and save it automatically?", "読み込んだ内容でワークフローを置き換え、自動保存しますか？", "¿Reemplazar el flujo por el lienzo importado y guardarlo automáticamente?"],
+  "這次需要選擇整張畫布。選擇後會保留另一份草稿備份。": ["Choose one entire canvas. The other version will be kept as a draft backup.", "今回はキャンバス全体を選んでください。もう一方は下書きとして保存されます。", "Elige un lienzo completo. La otra versión se conservará como borrador."],
+  "以下項目有兩種修改。選擇後，其餘可合併的修改會一起保留。": ["Choose a version for the conflicts below. Other compatible edits will be merged.", "以下の競合について残す版を選んでください。他の変更は可能な範囲で統合されます。", "Elige una versión para estos conflictos. Los demás cambios compatibles se combinarán."],
+  "已刪除": ["Deleted", "削除済み", "Eliminado"],
+  "草稿": ["Draft", "下書き", "Borrador"],
+  "雲端": ["Cloud", "クラウド", "Nube"],
+  "輸入要找回的草稿編號：": ["Enter the number of the draft to recover:", "復元する下書きの番号を入力してください：", "Introduce el número del borrador que quieres recuperar:"],
+  "{0} 張卡片": ["Cards: {0}", "カード{0}枚", "Tarjetas: {0}"],
+  "保留目前的草稿備份，再開啟選取的草稿？": ["Back up the current draft and open the selected one?", "現在の下書きをバックアップして、選択した下書きを開きますか？", "¿Crear una copia del borrador actual y abrir el seleccionado?"],
+  "請先匯出目前的草稿": ["Export the current draft first.", "先に現在の下書きを書き出してください。", "Exporta primero el borrador actual."],
+  "找不到兩版共同的舊存檔": ["No common saved version was found.", "共通の保存版が見つかりません。", "No se encontró una versión guardada común."],
+  "兩版的卡片、群組或連線需要一起保留": ["Cards, groups and connections must be kept together.", "カード、グループ、接続線はまとめて残す必要があります。", "Las tarjetas, los grupos y las conexiones deben conservarse juntos."],
+  "名稱": ["Name", "名前", "Nombre"],
+  "位置": ["Position", "位置", "Posición"],
+  "條件出口": ["Decision branches", "分岐先", "Ramas de decisión"],
+  "群組": ["Group", "グループ", "Grupo"],
+  "收合狀態": ["Collapsed state", "折りたたみ状態", "Estado de plegado"],
+  "卡片": ["Card", "カード", "Tarjeta"],
+  "連線": ["Connections", "接続線", "Conexiones"],
+  "無法取得工作流版本": ["Could not retrieve the workflow version.", "ワークフローのバージョンを取得できません。", "No se pudo obtener la versión del flujo."],
+  "請先處理工作流版本差異": ["Resolve the workflow conflict first.", "先にワークフローの競合を解決してください。", "Resuelve primero el conflicto del flujo."],
+  "工作流儲存失敗": ["Could not save the workflow.", "ワークフローを保存できませんでした。", "No se pudo guardar el flujo."],
+  "請填寫此欄位": ["Please fill in this field.", "この項目を入力してください。", "Completa este campo."]
+};
+
+const languageCodes = ['zh-Hant', 'en', 'ja', 'es'];
+const preferenceKey = 'd-workflow-canvas.language';
+let language = 'zh-Hant';
+try {
+  const saved = localStorage.getItem(preferenceKey);
+  if (languageCodes.includes(saved)) language = saved;
+} catch { /* Preferences are optional when storage is unavailable. */ }
+
+function t(key, ...values) {
+  const index = languageCodes.indexOf(language) - 1;
+  const text = index < 0 ? key : phrases[key]?.[index] ?? key;
+  return text.replace(/\{(\d+)\}/g, (_, n) => String(values[n]));
+}
+
+function flowStatus(key) {
+  const status = document.getElementById('flowSaveState');
+  status.dataset.flowText = key;
+  status.textContent = t(key);
+}
+
+function confirmFlow(message) {
+  const dialog = document.getElementById('flowConfirm');
+  dialog.querySelector('p').textContent = message;
+  dialog.returnValue = 'cancel';
+  dialog.showModal();
+  return new Promise(resolve => dialog.addEventListener('close',
+    () => resolve(dialog.returnValue === 'ok'), {once:true}));
+}
+
+function setupLanguage(onChange) {
+  const section = document.getElementById('flow');
+  const select = document.getElementById('flowLanguage');
+  const standalone = !document.querySelector('nav [data-view="flow"]');
+  for (const dialog of [document.getElementById('flowAddDialog'), document.getElementById('form')]) {
+    dialog.addEventListener('invalid', event => {
+      if (!section.hidden && event.target.validity.valueMissing) event.target.setCustomValidity(t('請填寫此欄位'));
+    }, true);
+    dialog.addEventListener('input', event => event.target.setCustomValidity?.(''));
+    dialog.addEventListener('close', () => {
+      for (const field of dialog.querySelectorAll('input, textarea')) field.setCustomValidity('');
+    });
+  }
+  function apply() {
+    section.lang = language;
+    if (standalone) {
+      document.documentElement.lang = language;
+      document.title = t('迪的工作流畫布');
+    }
+    select.value = language;
+    for (const el of document.querySelectorAll('[data-flow-text]')) el.textContent = t(el.dataset.flowText);
+    for (const el of section.querySelectorAll('[data-flow-aria]')) el.setAttribute('aria-label', t(el.dataset.flowAria));
+    for (const el of section.querySelectorAll('[data-flow-placeholder]')) el.placeholder = t(el.dataset.flowPlaceholder);
+    section.querySelector('.eyebrow').hidden = language === 'en';
+    onChange();
+  }
+  select.addEventListener('change', () => {
+    language = select.value;
+    try { localStorage.setItem(preferenceKey, language); } catch { /* Keep the in-tab preference. */ }
+    apply();
+  });
+  apply();
+}
+
+function flowDialogButtons(dialog, active) {
+  dialog.lang = active ? document.getElementById('flowLanguage').value : 'zh-Hant';
+  for (const [value, key] of [['cancel','取消'],['ok','確定']]) {
+    dialog.querySelector('button[value="'+value+'"]').textContent = active ? t(key) : key;
+  }
+}
+
 const WIDTH = 172;
 const HEIGHT = 86;
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
@@ -77,7 +294,6 @@ function arrange(items, connections, obstacles, alignment='top', origin=bounds(i
   } while(shift);
   return positions;
 }
-
 
 const cardColors=new Map(Object.entries({
   '奶油黃':'#fff0b8','蜜桃橙':'#ffdac3','櫻花粉':'#ffd6df','藕紫':'#efd4e8','薰衣草紫':'#e4dcfa',
@@ -215,15 +431,15 @@ function setupFlow({getDoc, changed, fieldDialog, notify}) {
     for(const b of $('flowGroups').children)b.classList.toggle('chosen',members(b.dataset.group).every(n=>selection.has(n.id)));
     $('groupNodes').disabled=selection.size<2 || [...selection].some(id=>node(id)?.group);
     $('layoutNodes').disabled=selection.size<2;
-    $('layoutNodes').title='下次排列：'+alignments[lastLayout?.next??0][1];
+    $('layoutNodes').title=t('下次排列：{0}',t(alignments[lastLayout?.next??0][1]));
     $('flowUndo').disabled=!history.length; $('flowRedo').disabled=!future.length;
     if(selectedEdge && !getDoc().edges.includes(selectedEdge))selectedEdge=null;
     $('edgeActions').hidden=!selectedEdge;
     for(const item of $('edges').querySelectorAll('.flowWire')){
       item.classList.toggle('activeWire',item.edge===selectedEdge);
     }
-    $('selectionCount').textContent=selectedEdge ? node(selectedEdge.from).name+' → '+node(selectedEdge.to).name : selection.size?'已選 '+selection.size+' 張 · Del 刪除':'';
-    $('flowHint').textContent=wire?'拖到或點選目標卡片 · Esc 取消':basicHint;
+    $('selectionCount').textContent=selectedEdge ? node(selectedEdge.from).name+' → '+node(selectedEdge.to).name : selection.size?t('已選 {0} 張 · Del 刪除',selection.size):'';
+    $('flowHint').textContent=wire?t('拖到或點選目標卡片 · Esc 取消'):t(basicHint);
     viewport.classList.toggle('wiring',!!wire);
   }
   const sideNames={left:'左',right:'右',top:'上',bottom:'下'};
@@ -280,13 +496,13 @@ function setupFlow({getDoc, changed, fieldDialog, notify}) {
     }else addEdge(connection.from,to,connection.port,'',{fromSide:connection.fromSide,toSide,...(toPort?{toPort}:{})});
   }
   function connect(to,side='left',toPort='') {
-    if(!validTarget(to,side,toPort)){notify('請選擇另一個連線位置');return;}
+    if(!validTarget(to,side,toPort)){notify(t('請選擇另一個連線位置'));return;}
     clearPreview();
     edit(()=>{attach(wire,to,side,toPort);wire=null;});
   }
   async function addCard({kind='step',source,port='',edge,at,connection}={}) {
     const dialog=$('flowAddDialog');
-    $('flowAddTitle').textContent=edge?'在線上插入卡片':source?'新增下一步':'新增卡片';
+    $('flowAddTitle').textContent=edge?t('在線上插入卡片'):source?t('新增下一步'):t('新增卡片');
     $('flowNewName').value='';$('flowNewKind').value=kind;dialog.returnValue='cancel';
     dialog.showModal();$('flowNewName').focus();
     await new Promise(resolve=>dialog.addEventListener('close',resolve,{once:true}));
@@ -294,7 +510,7 @@ function setupFlow({getDoc, changed, fieldDialog, notify}) {
     if(dialog.returnValue!=='ok' || !name)return;
     const n={id:uid(),name,note:'',x:0,y:0};
     if($('flowNewKind').value==='large')n.kind='large';
-    if($('flowNewKind').value==='decision') n.ports=['是','否'].map(label=>({id:uid(),label}));
+    if($('flowNewKind').value==='decision') n.ports=['是','否'].map(key=>({id:uid(),label:t(key)}));
     const a=source && node(source), b=edge && node(edge.to);
     if(source && (!a || (port && !a.ports?.some(p=>p.id===port))))return;
     if((edge || connection?.edge) && !getDoc().edges.includes(edge || connection.edge))return;
@@ -322,7 +538,7 @@ function setupFlow({getDoc, changed, fieldDialog, notify}) {
     if(tx+r.x*scale<0 || ty+r.y*scale<0 || tx+(r.x+r.w)*scale>viewport.clientWidth || ty+(r.y+r.h)*scale>viewport.clientHeight)center(r);
   }
   async function editEdge(edge) {
-    const res=await fieldDialog('編輯連線',[['條件或說明',edge.label,50,true]],'刪除連線');
+    const res=await fieldDialog(t('編輯連線'),[[t('條件或說明'),edge.label,50,true]],t('刪除連線'));
     if(!res)return;
     edit(()=>{if(res==='remove')getDoc().edges=getDoc().edges.filter(e=>e!==edge);else edge.label=res[0];});
   }
@@ -360,11 +576,11 @@ function setupFlow({getDoc, changed, fieldDialog, notify}) {
       label.onclick=hit.onclick=()=>selectEdge(edge);
       label.ondblclick=hit.ondblclick=()=>editEdge(edge);
       wrap.oncontextmenu=e=>{e.preventDefault();e.stopPropagation();selectEdge(edge);};
-      const ins=svg('g',{transform:'translate('+mx+' '+my+')',class:'flowInsert',tabindex:0,role:'button','aria-label':'在線上插入卡片'});
+      const ins=svg('g',{transform:'translate('+mx+' '+my+')',class:'flowInsert',tabindex:0,role:'button','aria-label':t('在線上插入卡片')});
       const plus=svg('text',{'text-anchor':'middle',y:4});plus.textContent='+';
       ins.append(svg('circle',{r:9}),plus);ins.onclick=()=>addCard({source:a.id,edge});
       ins.onkeydown=e=>{if(e.key==='Enter')ins.onclick();};
-      const end=svg('circle',{cx:bx+20*normals[toSide][0],cy:by+20*normals[toSide][1],r:8,class:'flowEndpoint',tabindex:0,role:'button','aria-label':'改接連線終點'});
+      const end=svg('circle',{cx:bx+20*normals[toSide][0],cy:by+20*normals[toSide][1],r:8,class:'flowEndpoint',tabindex:0,role:'button','aria-label':t('改接連線終點')});
       end.onpointerdown=e=>{if(space||e.button!==0)return;e.stopPropagation();wire={from:a.id,port:edge.port||'',fromSide:edge.fromSide||'right',edge};wireGesture(e);};
       end.onkeydown=e=>{if(e.key==='Enter'){wire={from:a.id,port:edge.port||'',fromSide:edge.fromSide||'right',edge};updateSelection();}};
       wrap.append(line,hit,label,ins,end);layer.append(wrap);
@@ -398,7 +614,7 @@ function setupFlow({getDoc, changed, fieldDialog, notify}) {
   }
   function inlineTitle(title,n) {
     if(title.querySelector('input'))return;
-    const input=el('input');input.maxLength=80;input.value=n.name;input.setAttribute('aria-label','卡片名稱');
+    const input=el('input');input.maxLength=80;input.value=n.name;input.setAttribute('aria-label',t('卡片名稱'));
     title.replaceChildren(input);input.focus();input.select();
     let cancel=false;
     input.onkeydown=e=>{if(e.isComposing)return;if(e.key==='Escape' || e.key==='Enter'){cancel=e.key==='Escape';e.preventDefault();input.blur();}};
@@ -409,8 +625,8 @@ function setupFlow({getDoc, changed, fieldDialog, notify}) {
     if(note.querySelector('textarea'))return;
     const before=snapshot(),original=n.note;
     const input=el('textarea');input.maxLength=4000;input.value=n.note;
-    input.setAttribute('aria-label','卡片說明');
-    input.title='Enter 換行 · Ctrl+Enter 完成 · Esc 取消';
+    input.setAttribute('aria-label',t('卡片說明'));
+    input.title=t('Enter 換行 · Ctrl+Enter 完成 · Esc 取消');
     note.replaceChildren(input);input.focus();
     function sync(value) {
       if(n.note===value)return;
@@ -428,7 +644,7 @@ function setupFlow({getDoc, changed, fieldDialog, notify}) {
       }
     };
     input.onblur=()=>{
-      note.textContent=n.note;note.title=n.note||'雙擊編輯說明';
+      note.textContent=n.note;note.title=n.note||t('雙擊編輯說明');
       if(n.note!==original){record(before);updateSelection();}
     };
   }
@@ -442,16 +658,16 @@ function setupFlow({getDoc, changed, fieldDialog, notify}) {
     }
     card.setAttribute('aria-label',n.name);boxStyle(card,cardBox(n));
     const head=el('div','flowCardHead'),title=el('b','flowCardTitle',n.name);
-    title.title='雙擊改名';title.ondblclick=()=>inlineTitle(title,n);
+    title.title=t('雙擊改名');title.ondblclick=()=>inlineTitle(title,n);
     head.append(title);card.append(head);
     if(!large){
-      head.append(button('⋯','編輯「'+n.name+'」說明',()=>{inspected=n.id;showInspector();$('flowNote').focus();},'flowDetails'));
-      const note=el('small','flowCardNote',n.note);note.title=n.note||'雙擊編輯說明';
+      head.append(button('⋯',t('編輯「{0}」說明',n.name),()=>{inspected=n.id;showInspector();$('flowNote').focus();},'flowDetails'));
+      const note=el('small','flowCardNote',n.note);note.dataset.emptyHint=t('雙擊新增說明');note.title=n.note||t('雙擊編輯說明');
       note.ondblclick=()=>inlineNote(note,n);card.append(note);
     }
     function socket(side,port=''){
       const label=n.ports?.find(p=>p.id===port)?.label;
-      const link=button('',n.name+'・'+(label?label+'・':'')+sideNames[side]+'側連線點',e=>{
+      const link=button('',[n.name,label,t(sideNames[side]+'側連線點')].filter(Boolean).join(' · '),e=>{
         if(e.detail!==0)return;
         if(wire)connect(n.id,side,port);else startWire(n.id,port,side);
       },'flowPort');
@@ -471,10 +687,10 @@ function setupFlow({getDoc, changed, fieldDialog, notify}) {
     for(const side of Object.keys(sideNames))socket(side);
     const controls=(container,port)=>{
       if(port)socket('right',port);
-      container.append(button('＋','新增下一步',()=>addCard({source:n.id,port}),'flowNext'));
+      container.append(button('＋',t('新增下一步'),()=>addCard({source:n.id,port}),'flowNext'));
     };
     if(n.ports) {
-      card.append(el('span','flowKind','判斷'));
+      card.append(el('span','flowKind',t('判斷')));
       n.ports.forEach((p,index)=>{const row=el('div','flowPortRow');row.style.top=(HEIGHT+index*30-1)+'px';
         row.append(el('span','',p.label));controls(row,p.id);card.append(row);});
     } else {const row=el('div','flowStepActions');controls(row,'');card.append(row);}
@@ -489,9 +705,9 @@ function setupFlow({getDoc, changed, fieldDialog, notify}) {
       const r=groupBox(g);if(!r)continue;
       const frame=el('div','flowGroup'+(g.collapsed?' folded':''));frame.dataset.group=g.id;boxStyle(frame,r);
       const bar=el('div','flowGroupBar'),name=el('strong','',g.name);name.title=g.name;
-      bar.append(button(g.collapsed?'▸':'▾',g.collapsed?'展開群組':'收合群組',()=>edit(()=>{g.collapsed=!g.collapsed;})),name,
-        button('⋯','編輯群組',async()=>{
-          const res=await fieldDialog('編輯群組',[['群組名稱',g.name,80]],'解除群組');
+      bar.append(button(g.collapsed?'▸':'▾',g.collapsed?t('展開群組'):t('收合群組'),()=>edit(()=>{g.collapsed=!g.collapsed;})),name,
+        button('⋯',t('編輯群組'),async()=>{
+          const res=await fieldDialog(t('編輯群組'),[[t('群組名稱'),g.name,80]],t('解除群組'));
           if(!res)return;
           edit(()=>{if(res==='remove'){for(const n of members(g.id))delete n.group;getDoc().groups=groups().filter(other=>other!==g);}else if(res[0])g.name=res[0];});
         }));
@@ -514,35 +730,35 @@ function setupFlow({getDoc, changed, fieldDialog, notify}) {
     $('inspectorName').textContent=n.name;$('flowNote').value=n.note;
     const editor=$('branchEditor');editor.replaceChildren();
     if(!n.ports)return;
-    editor.append(el('h3','','判斷出口'));
+    editor.append(el('h3','',t('判斷出口')));
     for(const p of n.ports) {
-      const row=el('div','flowBranchEdit'),input=el('input');input.maxLength=50;input.value=p.label;input.setAttribute('aria-label','出口名稱');
+      const row=el('div','flowBranchEdit'),input=el('input');input.maxLength=50;input.value=p.label;input.setAttribute('aria-label',t('出口名稱'));
       input.onchange=()=>{const v=input.value.trim();if(v)edit(()=>{p.label=v;});else input.value=p.label;};
-      const remove=button('×','移除出口',()=>{
+      const remove=button('×',t('移除出口'),async()=>{
         const touches=e=>(e.from===n.id && e.port===p.id) || (e.to===n.id && e.toPort===p.id);
-        if(getDoc().edges.some(touches) && !confirm('移除此出口與相連的線？'))return;
+        if(getDoc().edges.some(touches) && !await confirmFlow(t('移除此出口與相連的線？')))return;
         edit(()=>{getDoc().edges=getDoc().edges.filter(e=>!touches(e));n.ports=n.ports.filter(v=>v!==p);});
       });remove.disabled=n.ports.length===1;
       row.append(input,remove);editor.append(row);
     }
-    editor.append(button('＋ 新增出口','新增判斷出口',async()=>{
-      const res=await fieldDialog('新增判斷出口',[['出口名稱','',50]]);if(res?.[0])edit(()=>n.ports.push({id:uid(),label:res[0]}));
+    editor.append(button(t('＋ 新增出口'),t('新增判斷出口'),async()=>{
+      const res=await fieldDialog(t('新增判斷出口'),[[t('出口名稱'),'',50]]);if(res?.[0])edit(()=>n.ports.push({id:uid(),label:res[0]}));
     }));
   }
   let noteStart=null;
   $('flowNote').onfocus=()=>{noteStart=snapshot();};
   $('flowNote').oninput=()=>{const n=node(inspected);if(!n)return;n.note=$('flowNote').value;changed();
     for(const card of $('nodes').children)if(card.dataset.node===n.id){
-      const note=card.querySelector('.flowCardNote');note.textContent=n.note;note.title=n.note||'雙擊編輯說明';
+      const note=card.querySelector('.flowCardNote');note.textContent=n.note;note.title=n.note||t('雙擊編輯說明');
     }};
   $('flowNote').onblur=()=>{if(noteStart!==null){record(noteStart);noteStart=null;updateSelection();}};
   $('closeInspector').onclick=()=>{inspected=null;showInspector();};
-  function deleteCards(ids) {
+  async function deleteCards(ids) {
     const removed=new Set(ids);
     const doc=getDoc(), cards=doc.nodes.filter(n=>removed.has(n.id));
     if(!cards.length)return;
-    const subject=cards.length===1?'「'+cards[0].name+'」':'選取的 '+cards.length+' 張卡片';
-    if(!confirm('確定刪除'+subject+'及其連線？'))return;
+    const message=cards.length===1 ? t('確定刪除「{0}」及其連線？',cards[0].name) : t('確定刪除選取的 {0} 張卡片及其連線？',cards.length);
+    if(!await confirmFlow(message) || getDoc()!==doc)return;
     edit(()=>{
       doc.nodes=doc.nodes.filter(n=>!removed.has(n.id));
       doc.edges=doc.edges.filter(e=>!removed.has(e.from) && !removed.has(e.to));
@@ -554,7 +770,7 @@ function setupFlow({getDoc, changed, fieldDialog, notify}) {
     });
   }
   $('removeNode').onclick=()=>deleteCards([inspected]);
-  $('groupNodes').onclick=async()=>{const res=await fieldDialog('建立群組',[['群組名稱','',80]]);
+  $('groupNodes').onclick=async()=>{const res=await fieldDialog(t('建立群組'),[[t('群組名稱'),'',80]]);
     if(!res?.[0])return;edit(()=>{const g={id:uid(),name:res[0],collapsed:false};(getDoc().groups??=[]).push(g);
       for(const id of selection)node(id).group=g.id;});};
   $('layoutNodes').onclick=()=>{
@@ -570,12 +786,12 @@ function setupFlow({getDoc, changed, fieldDialog, notify}) {
     const positions=arrange(current,getDoc().edges.map(e=>[owners.get(e.from),owners.get(e.to)]),[...outside.values()],alignment,origin);
     lastLayout={ids:new Set(selection),origin,area:bounds([...positions.values()]),next:(index+1)%alignments.length};
     edit(()=>{for(const id of selection){const n=node(id),key=owners.get(id),before=items.get(key),after=positions.get(key);n.x+=after.x-before.x;n.y+=after.y-before.y;}});
-    notify('選取區排列：'+label);
+    notify(t('選取區排列：{0}',t(label)));
   };
   function find() {
     const term=$('flowSearch').value.trim().toLocaleLowerCase();if(!term)return;
     const hits=getDoc().nodes.filter(n=>(n.name+' '+n.note).toLocaleLowerCase().includes(term));
-    if(!hits.length){notify('找不到符合的卡片');return;}
+    if(!hits.length){notify(t('找不到符合的卡片'));return;}
     const current=hits.findIndex(n=>selection.size===1 && selection.has(n.id));
     const n=hits[(current+1)%hits.length],g=group(n.group);
     if(g?.collapsed)edit(()=>{g.collapsed=false;});
@@ -594,7 +810,7 @@ function setupFlow({getDoc, changed, fieldDialog, notify}) {
   const contextMenu=$('flowContext');
   let contextPoint=null, contextCard=null, contextWire=null;
   for(const [name,color] of cardColors){
-    const swatch=el('button','',name);swatch.type='button';swatch.dataset.color=name;
+    const swatch=el('button','',t(name));swatch.type='button';swatch.dataset.color=name;
     swatch.style.setProperty('--swatch',color);$('flowColors').append(swatch);
   }
   function closeContext(){contextMenu.hidden=true;contextPoint=null;contextCard=null;contextWire=null;}
@@ -622,9 +838,9 @@ function setupFlow({getDoc, changed, fieldDialog, notify}) {
     const n=node(id);if(!n)return;
     if(option.dataset.action==='delete'){deleteCards([id]);return;}
     if(option.dataset.action==='edit'){
-      const fields=[['卡片名稱',n.name,80]];
-      if(n.kind!=='large')fields.push(['說明',n.note,4000,true]);
-      const res=await fieldDialog('編輯卡片',fields);
+      const fields=[[t('卡片名稱'),n.name,80]];
+      if(n.kind!=='large')fields.push([t('說明'),n.note,4000,true]);
+      const res=await fieldDialog(t('編輯卡片'),fields);
       if(res?.[0] && node(id)===n)edit(()=>{n.name=res[0];if(res.length>1)n.note=res[1];});
     }else if(option.dataset.color===''){
       edit(()=>{delete n.color;});
@@ -763,8 +979,15 @@ function setupFlow({getDoc, changed, fieldDialog, notify}) {
     if(drag?.mode==='wire')finish({pointerId:drag.id},true);
     if(wire){wire=null;clearPreview();updateSelection();}
   });
+  setupLanguage(()=>{
+    for(const swatch of $('flowColors').querySelectorAll('[data-color]')){
+      swatch.textContent=t(swatch.dataset.color || '預設色');
+    }
+    render();
+  });
   return {render, editing:()=>!!drag || !!document.querySelector('dialog[open], #flow input:focus:not(#flowSearch), #flow textarea:focus')};
 }
 
+window.workflowLanguage = {t, flowStatus, flowDialogButtons, confirmFlow};
 window.setupFlow = setupFlow;
 })();

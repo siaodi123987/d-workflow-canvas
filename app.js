@@ -1,4 +1,5 @@
 "use strict";
+const {t, flowStatus, flowDialogButtons, confirmFlow} = window.workflowLanguage;
 const $ = id => document.getElementById(id);
 const nameValid = value => typeof value === "string" && value.trim().length > 0 && value.length <= 80;
 
@@ -39,6 +40,7 @@ function validDocument(doc) {
 function fieldDialog(title, fields, removeLabel = '') {
   return new Promise(resolve => {
     const dia = $('form');
+    flowDialogButtons(dia, true);
     $('formTitle').textContent = title;
     $('formFields').replaceChildren();
     const inputs = fields.map(([title, value, limit, optional]) => {
@@ -80,15 +82,15 @@ function notify(message) {
 function changed() {
   try {
     if (localStorage.getItem(storageKey) !== lastSaved) {
-      $('flowSaveState').textContent = '另一分頁已更新。請先匯出目前草稿，再重新整理。';
+      flowStatus('另一分頁已更新。請先匯出目前草稿，再重新整理。');
       return;
     }
     const next = JSON.stringify(board);
     localStorage.setItem(storageKey, next);
     lastSaved = next;
-    $('flowSaveState').textContent = '已儲存於此瀏覽器';
+    flowStatus('已儲存於此瀏覽器');
   } catch {
-    $('flowSaveState').textContent = '瀏覽器無法儲存。請匯出 JSON 備份。';
+    flowStatus('瀏覽器無法儲存。請匯出 JSON 備份。');
   }
 }
 
@@ -101,7 +103,7 @@ try {
     lastSaved = stored;
   }
 } catch {
-  $('flowSaveState').textContent = '無法讀取瀏覽器存檔。請使用 JSON 匯入與匯出。';
+  flowStatus('無法讀取瀏覽器存檔。請使用 JSON 匯入與匯出。');
 }
 
 const canvas = window.setupFlow({getDoc: () => board, changed, fieldDialog, notify});
@@ -112,7 +114,7 @@ document.querySelector('[data-export]').onclick = () => {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = '迪的工作流畫布.json';
+  link.download = t('迪的工作流畫布')+'.json';
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 };
@@ -125,17 +127,17 @@ $('importFile').onchange = async event => {
   try {
     const data = JSON.parse(await file.text());
     if (!validDocument(data)) throw new Error('Invalid workflow');
-    if (board.nodes.length && !confirm('要用匯入的畫布取代目前內容嗎？')) return;
+    if (board.nodes.length && !await confirmFlow(t('要用匯入的畫布取代目前內容嗎？'))) return;
     board = data;
     canvas.render();
     $('flowFit').click();
     changed();
-    notify('已匯入畫布');
+    notify(t('已匯入畫布'));
   } catch {
-    notify('無法匯入，請選擇有效的畫布 JSON 檔。');
+    notify(t('無法匯入，請選擇有效的畫布 JSON 檔。'));
   }
 };
 window.addEventListener('storage', event => {
   if (event.key === storageKey && lastSaved !== event.newValue)
-    $('flowSaveState').textContent = '另一分頁已更新，請重新整理以讀取。';
+    flowStatus('另一分頁已更新，請重新整理以讀取。');
 });

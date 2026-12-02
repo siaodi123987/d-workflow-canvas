@@ -100,7 +100,7 @@ dialog label{display:grid;gap:4px;margin:10px 0}
 #edgeActions{display:inline-flex;gap:4px}#cutEdge{color:#8c4631}
 #flow .flowCardNote{width:auto;height:40px;margin-right:20px;white-space:pre-line;overflow-wrap:anywhere;cursor:text}
 #flow .decision .flowCardNote{height:20px}
-.node:not(.decision) .flowCardNote:empty::before{content:"雙擊新增說明";opacity:.68}
+.node:not(.decision) .flowCardNote:empty::before{content:attr(data-empty-hint);opacity:.68}
 #flow .node:has(.flowCardNote textarea){z-index:3}
 #flow .flowCardNote:has(textarea){overflow:visible}
 .flowCardNote textarea{position:absolute;z-index:2;left:6px;right:6px;top:31px;width:calc(100% - 12px);height:74px;padding:5px 6px;font-family:inherit;font-size:14px;line-height:1.4;user-select:text;resize:none;background:#fffdf7;color:#243328}
@@ -115,3 +115,6 @@ dialog label{display:grid;gap:4px;margin:10px 0}
 .flowCustomColor input{padding:0;width:27px;height:22px;cursor:pointer}
 #flowViewport{height:clamp(380px,calc(100dvh - 200px),1400px)}
 #flow .node.outsideConnection{filter:brightness(.7)}
+
+#flow .titlebar, #flow .file-actions { flex-wrap: wrap; gap: 8px; }
+.flowLanguageLabel { display: inline-flex; align-items: center; gap: 6px; }
